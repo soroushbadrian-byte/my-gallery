@@ -1,0 +1,95 @@
+import { useState, useEffect } from "react";
+import { NavLink, Link } from "react-router-dom";
+import { FaInstagram, FaTelegram, FaWhatsapp } from "react-icons/fa";
+
+const links = [
+  { to: "/", label: "خانه"},
+  { to: "/about", label: "درباره من"},
+  { to: "/gallery", label: "نمونه کارها"},
+  { to: "/services", label: "خدمات"},
+];
+
+export default function AppNavbar() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // قفل کردن اسکرول صفحه وقتی منوی موبایل باز است
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  const goToContact = () => {
+    setOpen(false);
+    setTimeout(() => {
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    }, 300);
+  };
+
+  return (
+    <>
+      <header className={`nav-wrap ${scrolled ? "is-scrolled" : ""}`}>
+        <nav className="nav-pill">
+          <Link to="/" className="nav-logo" onClick={() => setOpen(false)}>
+            استودیو<span className="dot">.</span>
+          </Link>
+
+          <ul className="nav-links">
+            {links.map((l) => (
+              <li key={l.to}>
+                <NavLink to={l.to} end={l.to === "/"} className="nav-item">
+                  <span className="nav-num">{l.num}</span>
+                  {l.label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+
+          <button className="nav-cta" onClick={goToContact}>
+            رزرو وقت
+          </button>
+
+          <button
+            className={`burger ${open ? "is-open" : ""}`}
+            onClick={() => setOpen(!open)}
+            aria-label="منو"
+            aria-expanded={open}
+          >
+            <span></span>
+            <span></span>
+          </button>
+        </nav>
+      </header>
+
+      {/* منوی تمام‌صفحه موبایل */}
+      <div className={`mobile-menu ${open ? "is-open" : ""}`}>
+        <ul>
+          {links.map((l, i) => (
+            <li key={l.to} style={{ transitionDelay: `${0.1 + i * 0.07}s` }}>
+              <NavLink
+                to={l.to}
+                end={l.to === "/"}
+                onClick={() => setOpen(false)}
+              >
+                <small>{l.num}</small>
+                {l.label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <div className="mobile-social">
+          <a href="https://instagram.com/your_id" aria-label="اینستاگرام"><FaInstagram /></a>
+          <a href="https://wa.me/989120000000" aria-label="واتساپ"><FaWhatsapp /></a>
+          <a href="https://t.me/your_id" aria-label="تلگرام"><FaTelegram /></a>
+        </div>
+      </div>
+    </>
+  );
+}
